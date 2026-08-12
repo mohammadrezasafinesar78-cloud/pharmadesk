@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-title"><div><div class="eyebrow">نمای کلی داروخانه</div><h1>سلام {{session["user"]}}، خوش آمدید 👋</h1><p>وضعیت موجودی و عملیات داروخانه را از اینجا مدیریت کنید.</p></div><a class="primary-btn" href="#medicine-form">＋ ثبت داروی جدید</a></div>
+<div class="kpis">
+<div class="kpi"><div class="kpi-icon teal">▣</div><div><span>کل اقلام دارویی</span><b>{{meds|length}}</b><small>قلم ثبت‌شده در سیستم</small></div></div>
+<div class="kpi"><div class="kpi-icon orange">⚠</div><div><span>داروهای کمبود</span><b>{{low|length}}</b><small>نیازمند تأمین</small></div></div>
+<div class="kpi"><div class="kpi-icon blue">◷</div><div><span>دسته‌بندی قفسه</span><b>{{categories|length}}</b><small>گروه دارویی فعال</small></div></div>
+<div class="kpi"><div class="kpi-icon purple">⌁</div><div><span>وضعیت سیستم</span><b class="online">فعال</b><small>داده‌ها به‌روز هستند</small></div></div>
+</div>
+<div class="content-grid">
+<section class="panel" id="inventory"><div class="panel-head"><div><h2>موجودی اخیر</h2><span>آخرین اقلام ثبت‌شده در انبار</span></div><a href="/export" class="soft-btn">⇩ Excel</a></div>
+<div class="table-wrap"><table><thead><tr><th>نام دارو</th><th>دسته</th><th>قفسه</th><th>موجودی</th><th>تاریخ انقضا</th><th>وضعیت</th><th></th></tr></thead><tbody>
+{% for m in meds[:8] %}<tr><td><div class="medicine-name"><span class="med-dot">✚</span><b>{{m.name}}</b></div></td><td><span class="tag">{{m.category}}</span></td><td>{{m.shelf or '—'}}</td><td><b>{{m.quantity}}</b> عدد</td><td>{{m.expiry}}</td><td>{% if m.quantity<=m.min_quantity %}<span class="status danger">کمبود</span>{% else %}<span class="status good">موجود</span>{% endif %}</td><td><form class="inline" method="post" action="/request/{{m.id}}"><input name="amount" type="hidden" value="{{1 if m.min_quantity-m.quantity < 1 else m.min_quantity-m.quantity}}"><button class="mini-btn">خرید</button></form></td></tr>{% else %}<tr><td colspan="7" class="empty">هنوز دارویی ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<aside class="panel alerts" id="low-stock"><div class="panel-head"><div><h2>هشدارهای مهم</h2><span>نیاز به بررسی فوری</span></div><span class="alert-count">{{low|length}}</span></div>
+{% if low %}{% for m in low[:5] %}<div class="alert-row"><div class="alert-icon">!</div><div><b>{{m.name}}</b><p>موجودی: {{m.quantity}} عدد · حداقل: {{m.min_quantity}}</p></div></div>{% endfor %}{% else %}<div class="all-good">✓ همه موجودی‌ها در وضعیت مناسب هستند.</div>{% endif %}
+</aside></div>
+<div class="lower-grid">
+<section class="panel" id="medicine-form"><div class="panel-head"><div><h2>ثبت سریع دارو</h2><span>اطلاعات داروی جدید را وارد کنید</span></div></div>
+<form method="post" action="/medicine/add" class="pro-form">
+<input name="name" placeholder="نام دارو" required><select name="category">{% for c in categories %}<option>{{c}}</option>{% endfor %}</select>
+<input name="shelf" placeholder="قفسه / کد قفسه"><input name="quantity" type="number" min="0" placeholder="تعداد موجود">
+<input name="min_quantity" type="number" min="0" value="5" placeholder="حداقل موجودی"><input name="expiry" type="date" required>
+<input name="supplier" placeholder="تأمین‌کننده"><input name="notes" placeholder="یادداشت"><button class="primary-btn">ثبت دارو</button></form></section>
+<section class="panel" id="excel-import"><div class="panel-head"><div><h2>مدیریت Excel</h2><span>ورود و خروجی اطلاعات</span></div><div class="excel-badge">XLSX</div></div>
+<div class="excel-box"><div class="excel-icon">▦</div><h3>ورود اطلاعات با Excel</h3><p>فایل موجودی خود را وارد کنید تا اقلام به‌صورت گروهی ثبت شوند.</p><form method="post" action="/import" enctype="multipart/form-data"><input type="file" name="file" accept=".xlsx,.xls" required><button class="soft-btn">⇧ ورود فایل</button></form></div>
+<a class="export-wide" href="/export">⇩ دریافت گزارش کامل موجودی Excel</a></section></div>
+<section class="panel" id="categories"><div class="panel-head"><div><h2>قفسه‌های دارویی</h2><span>تفکیک سریع بر اساس گروه دارویی</span></div></div>
+<div class="shelf-grid">{% for c in categories %}<div class="shelf-card"><div class="shelf-symbol">◈</div><b>{{c}}</b><span>مشاهده اقلام این دسته</span></div>{% endfor %}</div></section>
+{% endblock %}

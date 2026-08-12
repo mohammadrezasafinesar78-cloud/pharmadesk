@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PharmaDesk Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body>
+{% if session.get('user') %}
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <div class="side-brand"><span class="brand-icon">✚</span><div><b>PharmaDesk</b><small>مدیریت هوشمند داروخانه</small></div></div>
+  <div class="profile"><div class="avatar">👤</div><div><b>{{session["user"]}}</b><small>کاربر سیستم</small></div></div>
+  <nav class="side-nav">
+    <span class="nav-label">مدیریت</span>
+    <a class="{{'active' if request.path=='/' else ''}}" href="/"><span>⌂</span>داشبورد</a>
+    <a href="/#inventory"><span>▣</span>موجودی انبار</a>
+    <a href="/#medicine-form"><span>＋</span>ثبت دارو</a>
+    <a href="/#low-stock"><span>⚠</span>کمبودات دارویی</a>
+    <span class="nav-label">خرید و گزارش</span>
+    <a class="{{'active' if request.path=='/purchases' else ''}}" href="/purchases"><span>🛒</span>درخواست‌های خرید</a>
+    <a href="/export"><span>⇩</span>خروجی Excel</a>
+    <a href="/#excel-import"><span>⇧</span>ورود از Excel</a>
+    <span class="nav-label">دسته‌بندی قفسه</span>
+    <a href="/#categories"><span>◈</span>شربت‌ها و محلول‌ها</a>
+    <a href="/#categories"><span>◈</span>قرص و کپسول</a>
+    <a href="/#categories"><span>◈</span>پماد و قطره</a>
+  </nav>
+  <div class="side-bottom"><a href="/logout" class="logout">↪ خروج از حساب</a></div>
+</aside>
+<section class="main-area">
+<header class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+<div class="search"><span>⌕</span><input placeholder="جستجوی دارو، قفسه یا کد..."></div>
+<div class="top-actions"><div class="date-chip">امروز <b>{{ "۱۴۰۵/۰۵/۲۱" }}</b></div><div class="notif">🔔<i>3</i></div></div></header>
+<main>
+{% with messages=get_flashed_messages() %}{% for m in messages %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+</section>
+</div>
+{% else %}
+<header class="public-head"><div class="side-brand"><span class="brand-icon">✚</span><b>PharmaDesk Pro</b></div></header>
+<main>{% with messages=get_flashed_messages() %}{% for m in messages %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main>
+{% endif %}
+</body></html>

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-title"><div><div class="eyebrow">تأمین کالا</div><h1>درخواست‌های خرید</h1><p>پیگیری سفارش‌ها و نیازهای تأمین داروخانه.</p></div><a class="primary-btn" href="/">← داشبورد</a></div>
+<section class="panel"><div class="panel-head"><div><h2>لیست درخواست‌ها</h2><span>آخرین درخواست‌های ثبت‌شده</span></div><span class="alert-count">{{rows|length}}</span></div>
+<div class="table-wrap"><table><thead><tr><th>دارو</th><th>دسته</th><th>تعداد</th><th>وضعیت</th><th>تاریخ ثبت</th></tr></thead><tbody>{% for r in rows %}<tr><td><b>{{r.name}}</b></td><td><span class="tag">{{r.category}}</span></td><td>{{r.amount}} عدد</td><td><span class="status warning">{{r.status}}</span></td><td>{{r.created_at}}</td></tr>{% else %}<tr><td colspan="5" class="empty">درخواستی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
